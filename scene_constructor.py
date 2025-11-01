@@ -36,6 +36,15 @@ CONFIG = {
     "BALL_BOUNCINESS": 0.9,
 
     # Rail settings
+    "RAIL_RADIUS": 1,
+    "RAIL_LOCATION": (0, 0, 5),
+    "RAIL_CONTROL_POINTS": [
+        (-10.0, -5.0, 5.0, 1.0),
+        (-5.0, 0.0, 2.0, 1.0),
+        (0.0, 0.0, 1.0, 1.0),
+        (5.0, 0.0, 2.0, 1.0),
+        (10.0, 5.0, 5.0, 1.0),
+    ],
     "RAIL_BEVEL_DEPTH": 0.2,
     "RAIL_BEVEL_RESOLUTION": 4,
     "RAIL_COLOR": (0.8, 0.8, 0.8, 1.0),
@@ -138,17 +147,14 @@ rb_ball.restitution = CONFIG["BALL_BOUNCINESS"]
 # --- 4. Create the Guide Rail (Metallic, Curved) ---
 print("Creating Guide Rail...")
 # Create a NURBS path to define the curve
-bpy.ops.curve.primitive_nurbs_path_add(radius=1, location=(0, 0, 5))
+bpy.ops.curve.primitive_nurbs_path_add(radius=CONFIG["RAIL_RADIUS"], location=CONFIG["RAIL_LOCATION"])
 rail_curve = bpy.context.active_object
 rail_curve.name = "Guide Rail Curve"
 
 # Adjust the curve's points to make a slope
 # (You can adjust these coordinates for a different shape)
-rail_curve.data.splines[0].points[0].co = (-10.0, -5.0, 5.0, 1.0)
-rail_curve.data.splines[0].points[1].co = (-5.0, 0.0, 2.0, 1.0)
-rail_curve.data.splines[0].points[2].co = (0.0, 0.0, 1.0, 1.0)
-rail_curve.data.splines[0].points[3].co = (5.0, 0.0, 2.0, 1.0)
-rail_curve.data.splines[0].points[4].co = (10.0, 5.0, 5.0, 1.0)
+for i, point in enumerate(CONFIG["RAIL_CONTROL_POINTS"]):
+    rail_curve.data.splines[0].points[i].co = point
 
 # Give the curve geometry (make it a "tube")
 rail_curve.data.bevel_depth = CONFIG["RAIL_BEVEL_DEPTH"]
